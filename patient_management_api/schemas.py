@@ -37,3 +37,6 @@ class PatientUpdate(BaseModel):
     height:Annotated[Optional[float],Field(default=None,gt=0)]
     weight:Annotated[Optional[float],Field(default=None,gt=0)]
 
+class UserCreate(BaseModel):
+    username:Annotated[str, Field(min_length=3, max_length=30)]
+    password:Annotated[str, Field(min_length=8, max_length=128)]

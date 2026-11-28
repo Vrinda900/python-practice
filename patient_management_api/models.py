@@ -10,3 +10,9 @@ class PatientDB(Base):
     gender=Column(String)
     height=Column(Float)
     weight=Column(Float)
+
+class Users_DB(Base):
+    __tablename__="users"
+    username=Column(String,primary_key=True)
+    hashed_password=Column(String,nullable=False)
+

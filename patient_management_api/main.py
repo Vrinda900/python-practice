@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from database import engine, Base
 import models
-from routers import patients
+from routers import patients,auth
 
 app=FastAPI()
 
@@ -16,4 +16,4 @@ def about():
     return {"message":"A fully functional API to manage your patient records"}
 
 app.include_router(patients.router)
-
+app.include_router(auth.router)
