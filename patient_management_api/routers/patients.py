@@ -6,6 +6,8 @@ from typing import Optional, Literal
 from database import get_db
 from models import PatientDB
 from schemas import Patient, PatientUpdate
+from security import get_user
+from models import Users_DB
 
 router = APIRouter()
 
@@ -13,14 +15,14 @@ router = APIRouter()
 @router.get("/view")
 def view(db:Session=Depends(get_db)):
     rows=db.query(PatientDB).all()
-    return [Patient.model_validate(row).model_dump(exclude={'id'}) for row in rows]
+    return [Patient.model_validate(row).model_dump() for row in rows]
 
 @router.get("/patient/{patient_id}")
 def view_patient(patient_id:str=Path(...,description='ID of the patient in the DB',examples=['P001']),db:Session=Depends(get_db)):
     row=db.query(PatientDB).filter(PatientDB.id==patient_id).first()
     if not row:
         raise HTTPException(status_code=404,detail='patient not found')
-    return Patient.model_validate(row).model_dump(exclude={'id'})    
+    return Patient.model_validate(row).model_dump()    
 
 @router.get('/sort')
 def sort_patients(sort_by:str =Query(...,description='Sort on the basis of height, weight or bmi'),order:str=Query('asc',description='Sort in asc or desc order'),db:Session=Depends(get_db)):
@@ -38,10 +40,10 @@ def sort_patients(sort_by:str =Query(...,description='Sort on the basis of heigh
     column = sort_columns[sort_by]
     column = column.desc() if order == "desc" else column.asc()
     rows = db.query(PatientDB).order_by(column).all()
-    return [Patient.model_validate(row).model_dump(exclude={'id'}) for row in rows]
+    return [Patient.model_validate(row).model_dump() for row in rows]
 
 @router.post('/create')
-def create_patient(patient:Patient,db:Session=Depends(get_db)):
+def create_patient(patient:Patient,db:Session=Depends(get_db),current_user:Users_DB=Depends(get_user)):
     new_patient=PatientDB(**patient.model_dump(exclude={"bmi", "verdict"}))
     db.add(new_patient)
     try:
@@ -52,7 +54,7 @@ def create_patient(patient:Patient,db:Session=Depends(get_db)):
     return JSONResponse(status_code=201,content={'message':'patient created successfully'})
 
 @router.put('/edit/{patient_id}')
-def update_patient(patient_id:str,patient_update:PatientUpdate,db:Session=Depends(get_db)):
+def update_patient(patient_id:str,patient_update:PatientUpdate,db:Session=Depends(get_db),current_user:Users_DB=Depends(get_user)):
     row=db.query(PatientDB).filter(PatientDB.id==patient_id).first()
     if not row:
         raise HTTPException(status_code=404,detail='patient not found')
@@ -65,7 +67,7 @@ def update_patient(patient_id:str,patient_update:PatientUpdate,db:Session=Depend
     return JSONResponse(status_code=200,content={'message':'patient updated successfully'})
 
 @router.delete('/delete/{patient_id}')
-def delete_patient(patient_id:str,db:Session=Depends(get_db)):
+def delete_patient(patient_id:str,db:Session=Depends(get_db),current_user:Users_DB=Depends(get_user)):
     row=db.query(PatientDB).filter(PatientDB.id==patient_id).first()
     if not row:
         raise HTTPException(status_code=404,detail='patient not found')

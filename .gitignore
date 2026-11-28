@@ -5,3 +5,4 @@ contacts.json
 library_system.py
 *.db
 .env
+jwt_auth_practice.py
