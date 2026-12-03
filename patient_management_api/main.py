@@ -2,7 +2,9 @@ from fastapi import FastAPI
 from database import engine, Base
 import models
 from routers import patients,auth
+import logging
 
+logging.basicConfig(level=logging.INFO,format="%(asctime)s %(levelname)s %(message)s")
 app=FastAPI()
 
 Base.metadata.create_all(bind=engine)

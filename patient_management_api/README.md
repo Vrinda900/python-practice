@@ -10,6 +10,7 @@ A REST API built with FastAPI to manage patient records. Data is stored in a SQL
 - User registration and login with JWT tokens
 - Passwords are stored as Argon2 hashes, never in plain text
 - Input validation with Pydantic
+- Request timing and audit logging
 - Interactive API docs at `/docs`
 
 ## Endpoints
@@ -75,6 +76,7 @@ patient_management_api/
 ├── models.py          # SQLAlchemy tables (patients and users)
 ├── schemas.py         # Pydantic models (Patient, PatientUpdate, UserCreate)
 ├── security.py        # password hashing, JWT creation and verification
+├── utils.py           # timer and audit decorators for logging
 ├── routers/
 │   ├── patients.py    # patient endpoints
 │   └── auth.py        # register and login endpoints

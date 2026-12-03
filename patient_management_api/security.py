@@ -20,13 +20,13 @@ ACCESS_TOKEN_EXPIRE_MINUTES=30
 password_hash=PasswordHash.recommended()
 oauth2_scheme=OAuth2PasswordBearer(tokenUrl="login")
 
-def hash_password(password:str):
+def hash_password(password:str)->str:
     return password_hash.hash(password)
 
-def verify_password(plain_pwd,hashed_pwd):
+def verify_password(plain_pwd,hashed_pwd)->bool:
     return password_hash.verify(plain_pwd,hashed_pwd)
 
-def create_token(username:str):
+def create_token(username:str)->str:
     expire=datetime.now(timezone.utc)+timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     payload={"sub":username,"exp":expire}
     token=jwt.encode(payload,SECRET_KEY,algorithm=ALGORITHM)
