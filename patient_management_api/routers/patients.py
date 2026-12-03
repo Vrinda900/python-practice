@@ -8,11 +8,12 @@ from models import PatientDB
 from schemas import Patient, PatientUpdate
 from security import get_user
 from models import Users_DB
+from utils import timer, audit
 
 router = APIRouter()
 
-
 @router.get("/view")
+@timer
 def view(db:Session=Depends(get_db)):
     rows=db.query(PatientDB).all()
     return [Patient.model_validate(row).model_dump() for row in rows]
@@ -25,6 +26,7 @@ def view_patient(patient_id:str=Path(...,description='ID of the patient in the D
     return Patient.model_validate(row).model_dump()    
 
 @router.get('/sort')
+@timer
 def sort_patients(sort_by:str =Query(...,description='Sort on the basis of height, weight or bmi'),order:str=Query('asc',description='Sort in asc or desc order'),db:Session=Depends(get_db)):
     sort_columns={
         "height": PatientDB.height,
@@ -43,6 +45,7 @@ def sort_patients(sort_by:str =Query(...,description='Sort on the basis of heigh
     return [Patient.model_validate(row).model_dump() for row in rows]
 
 @router.post('/create')
+@audit("create patient")
 def create_patient(patient:Patient,db:Session=Depends(get_db),current_user:Users_DB=Depends(get_user)):
     new_patient=PatientDB(**patient.model_dump(exclude={"bmi", "verdict"}))
     db.add(new_patient)
@@ -54,6 +57,7 @@ def create_patient(patient:Patient,db:Session=Depends(get_db),current_user:Users
     return JSONResponse(status_code=201,content={'message':'patient created successfully'})
 
 @router.put('/edit/{patient_id}')
+@audit("edit patient")
 def update_patient(patient_id:str,patient_update:PatientUpdate,db:Session=Depends(get_db),current_user:Users_DB=Depends(get_user)):
     row=db.query(PatientDB).filter(PatientDB.id==patient_id).first()
     if not row:
@@ -67,6 +71,7 @@ def update_patient(patient_id:str,patient_update:PatientUpdate,db:Session=Depend
     return JSONResponse(status_code=200,content={'message':'patient updated successfully'})
 
 @router.delete('/delete/{patient_id}')
+@audit("delete patient")
 def delete_patient(patient_id:str,db:Session=Depends(get_db),current_user:Users_DB=Depends(get_user)):
     row=db.query(PatientDB).filter(PatientDB.id==patient_id).first()
     if not row:
@@ -76,6 +81,7 @@ def delete_patient(patient_id:str,db:Session=Depends(get_db),current_user:Users_
     return JSONResponse(status_code=200,content={'message':'patient deleted successfully'})
 
 @router.get('/search')
+@timer
 def search_patient(city:Optional[str]=Query(None,min_length=1, description='City to search for'),gender: Optional[Literal['male', 'female', 'other']]=Query(None),
     min_age:Optional[int]=Query(None, gt=0, lt=120),
     max_age:Optional[int]=Query(None, gt=0, lt=120),
