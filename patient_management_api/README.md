@@ -65,7 +65,7 @@ Run these from inside the `patient_management_api` folder. The SQLite database (
 Then open http://127.0.0.1:8000/docs to try the endpoints.
 
 ## Tech used
-Python, FastAPI, Pydantic, SQLite, SQLAlchemy
+Python, FastAPI, Pydantic, SQLite, SQLAlchemy, PyJWT, pytest
 
 ## Project structure
 
@@ -80,5 +80,9 @@ patient_management_api/
 ├── routers/
 │   ├── patients.py    # patient endpoints
 │   └── auth.py        # register and login endpoints
+├── tests/
+│   ├── conftest.py      # test database and login fixtures
+│   └── test_api.py      # API tests
+├── pytest.ini
 └── .env.example       # template for your own .env
 ```
